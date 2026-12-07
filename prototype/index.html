@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nexus BR protótipo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday product: a site players open before queueing, dense but friendly
+   IDEA the scouting board of a coaching staff: tiers pinned on a wall, a dossier per champion, a report card per player
+   PICTURE the tier board itself (S to D rows of champion tokens) on Início; build path, skill grid and coach meters on the others
+   COLOUR one night palette (the Rift at dusk): deep teal ground, hextech cyan lead, coral for red side and alerts, blue for blue side
+   TYPE Barlow Condensed 700 for titles and figures + Inter for text
+   LAYOUT top bar with tabs; board full width under a modest title, filters as a row; stacks to one column under 600px */
+:root{color-scheme:dark;--bg:#0b1c21;--panel:#112a31;--line:#1f4048;--ink:#e8f1ef;--mute:#9db5b3;--cy:#45d6c8;--co:#ff6b5b;--bl:#6b9bff;--a:#f2c14e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;letter-spacing:-.01em;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,48px);text-wrap:balance}
+h2{font-size:28px}
+h3{font-size:21px}
+a{color:var(--cy)}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{position:sticky;top:0;z-index:5;background:#08161a;border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:10px max(5vw,16px)}
+.logo{font:700 26px "Barlow Condensed",sans-serif;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:8px}
+.logo svg{width:28px;height:28px}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+nav a{color:var(--mute);text-decoration:none;padding:10px 14px;border-radius:8px;font-weight:500;min-height:44px}
+nav a:hover{color:var(--ink);background:var(--panel)}
+nav a[aria-current]{color:var(--bg);background:var(--cy)}
+.search{margin-left:auto;display:flex;gap:6px;flex:1 1 260px;max-width:380px}
+input,select,button{font:inherit;font-size:16px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 12px}
+button{cursor:pointer;font-weight:600}
+button.go{background:var(--cy);color:var(--bg);border:0}
+:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
+.view{display:none}.view.on{display:block}
+.sample{color:var(--mute);font-size:13px;margin:6px 0 0}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.chip{background:transparent;border:1px solid var(--line);color:var(--mute);font-weight:500}
+.chip[aria-pressed=true]{border-color:var(--cy);color:var(--ink);background:color-mix(in srgb,var(--cy) 16%,transparent)}
+.board{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.tier{display:grid;grid-template-columns:72px minmax(0,1fr);border-top:1px solid var(--line)}
+.tier:first-child{border-top:0}
+.tl{display:grid;place-items:center;font:700 40px "Barlow Condensed",sans-serif;color:var(--bg)}
+.toks{display:flex;flex-wrap:wrap;gap:10px;padding:12px;background:var(--panel)}
+.tok{display:flex;align-items:center;gap:10px;padding:6px 12px 6px 6px;border-radius:40px;background:var(--bg);border:1px solid var(--line);text-decoration:none;color:var(--ink);min-height:44px}
+.tok:hover{border-color:var(--cy)}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:700 15px "Barlow Condensed",sans-serif;color:#08161a;flex:none}
+.tok small{display:block;color:var(--mute);font-size:13px;line-height:1.2}
+.tok b{display:block;line-height:1.2;font-weight:600}
+.grid2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px;margin-top:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.card h3{margin-bottom:12px}
+.row{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) max-content;gap:10px;align-items:center;padding:6px 0}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--cy)}
+.v{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.up{color:var(--cy)}.dn{color:var(--co)}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;align-items:center}
+.hero .av{width:96px;height:96px;font-size:38px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:10px;margin-top:20px}
+.fig1{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.fig1 .num{font-size:34px}
+.fig1 span{color:var(--mute);font-size:13px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:24px 0 16px;border-bottom:1px solid var(--line)}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--mute)}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--cy)}
+.path{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.item{width:104px;text-align:center;font-size:13px;color:var(--mute)}
+.item div{height:56px;border-radius:10px;margin:0 auto 6px;width:56px;display:grid;place-items:center;font:700 20px "Barlow Condensed",sans-serif;color:var(--bg)}
+.arrow{color:var(--mute);font-size:20px}
+.skills{display:grid;grid-template-columns:2.4em repeat(18,minmax(0,1fr));gap:3px;font-size:13px}
+.skills span{height:26px;display:grid;place-items:center;border-radius:4px;background:var(--bg)}
+.skills .k{background:none;font-weight:700}
+.skills .on{background:var(--cy);color:var(--bg);font-weight:700}
+.skills .r{background:var(--co)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mute);font-weight:500;font-size:13px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.match{display:grid;grid-template-columns:6px auto minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:10px 14px 10px 0;border-bottom:1px solid var(--line)}
+.match .s{align-self:stretch;border-radius:3px}
+.coach{border-color:var(--cy);background:linear-gradient(160deg,color-mix(in srgb,var(--cy) 14%,var(--panel)),var(--panel) 60%)}
+.meter{position:relative;height:14px;border-radius:8px;background:linear-gradient(90deg,var(--co),var(--a) 50%,var(--cy));margin:8px 0 4px}
+.meter b{position:absolute;top:-5px;width:4px;height:24px;background:var(--ink);border-radius:2px;transform:translateX(-50%)}
+.meter em{position:absolute;top:-5px;width:2px;height:24px;background:var(--bg);opacity:.8}
+.tip{padding:14px 0;border-top:1px solid var(--line)}
+.tip:first-of-type{border-top:0}
+.tip p{margin:4px 0 0;color:var(--mute)}
+.legend{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.hero{grid-template-columns:auto minmax(0,1fr)}.hero .act{grid-column:1/-1}.hero .av{width:72px;height:72px;font-size:28px}.tier{grid-template-columns:48px minmax(0,1fr)}.tl{font-size:30px}.skills{font-size:11px;gap:2px}.skills span{height:22px}.match{grid-template-columns:6px auto minmax(0,1fr) auto}.match .cs{display:none}.search{max-width:none}}
+@media(prefers-reduced-motion:no-preference){.bar i,.meter b{transition:width .5s ease,left .5s ease}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#inicio"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 29 9.5v13L16 30 3 22.5v-13Z" fill="none" stroke="#45d6c8" stroke-width="2.5"/><path d="M16 9 22 12.5v7L16 23l-6-3.5v-7Z" fill="#45d6c8"/></svg>Nexus BR</a>
+  <nav aria-label="Seções"><a href="#inicio">Meta</a><a href="#campeao">Campeão</a><a href="#perfil">Perfil e Coach</a><a href="#cblol">CBLOL</a></nav>
+  <form class="search" id="busca" role="search"><input id="q" aria-label="Nome do invocador" placeholder="Nome#BR1" value="Lobo Azul#BR1"><button class="go">Buscar</button></form>
+</div></header>
+
+<main>
+<section class="view band" id="v-inicio"><div class="wrap">
+  <h1>Meta do BR1 no patch 26.24</h1>
+  <p class="sample">Dados de exemplo para o protótipo. No site, a tier list sai do nosso pipeline com partidas ranqueadas do servidor brasileiro.</p>
+  <div class="filters" id="fElo" aria-label="Elo"></div>
+  <div class="filters" id="fRota" aria-label="Rota" style="margin-top:-8px"></div>
+  <div class="board" id="board"></div>
+  <div class="grid2">
+    <div class="card"><h3 id="riseT">Quem mais subiu nesta semana</h3><div id="rise"></div></div>
+    <div class="card"><h3>Como lemos o tier</h3><p style="margin:0;color:var(--mute)">O tier combina taxa de vitória ajustada pela amostra (campeão com poucas partidas fica perto da média), taxa de escolha e de banimento, sempre dentro do elo e da rota escolhidos. Só entram campeões com pelo menos 200 partidas no recorte.</p></div>
+  </div>
+</div></section>
+
+<section class="view band" id="v-campeao"><div class="wrap">
+  <div class="hero">
+    <div class="av" id="cAv"></div>
+    <div><h1 id="cNome"></h1><p style="margin:4px 0 0;color:var(--mute)" id="cSub"></p></div>
+    <div class="act"><select id="cElo" aria-label="Elo do recorte"></select></div>
+  </div>
+  <div class="figs" id="cFigs"></div>
+  <div class="tabs" role="tablist" id="cTabs"></div>
+  <div id="cBody"></div>
+</div></section>
+
+<section class="view band" id="v-perfil"><div class="wrap">
+  <div class="hero">
+    <div class="av" style="background:#6b9bff">LA</div>
+    <div><h1>Lobo Azul<span style="color:var(--mute)">#BR1</span></h1><p style="margin:4px 0 0;color:var(--mute)">Ouro II · 64 PDL · 58 partidas na temporada · joga de atirador</p></div>
+    <div class="act"><button class="go">Atualizar</button></div>
+  </div>
+  <p class="sample">Jogador e partidas fictícios.</p>
+  <div class="grid2">
+    <div class="card"><h3>Últimas partidas</h3><div id="hist"></div></div>
+    <div class="card coach"><h3>Coach: o que treinar nesta semana</h3>
+      <p style="margin:0 0 6px;color:var(--mute);font-size:15px">Comparado com atiradores Ouro do BR1 nas últimas 10 partidas.</p>
+      <div id="tips"></div>
+      <div class="legend"><span>abaixo do elo</span><span>mediana</span><span>acima do elo</span></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="view band" id="v-cblol"><div class="wrap">
+  <h1>CBLOL 2026, 2ª etapa</h1>
+  <p class="sample">Times e placares fictícios. No site, os dados vêm do Leaguepedia (CC-BY-SA).</p>
+  <div class="grid2">
+    <div class="card"><h3>Classificação</h3><div class="scroll"><table><thead><tr><th>#</th><th>Time</th><th class="n">V</th><th class="n">D</th><th class="n">Saldo</th></tr></thead><tbody id="tab"></tbody></table></div></div>
+    <div class="card"><h3>Próxima rodada</h3><div id="jogos"></div><h3 style="margin-top:20px">Campeões mais jogados</h3><div id="proPicks"></div></div>
+  </div>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">Nexus BR não é endossado pela Riot Games e não reflete as opiniões da Riot Games nem de ninguém oficialmente envolvido na produção ou gestão de League of Legends. League of Legends e Riot Games são marcas registradas da Riot Games, Inc. Dados de esports: Leaguepedia, sob CC-BY-SA.</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const hue=n=>{let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%360;return `hsl(${h} 65% 66%)`};
+const av=n=>`<span class="av" style="background:${hue(n)}">${esc(n.slice(0,2))}</span>`;
+const pct=x=>(x*100).toFixed(1).replace('.',',')+'%';
+const ELOS=['Ferro–Prata','Ouro','Platina–Esmeralda','Diamante+'];
+const ROTAS=['Todas','Topo','Selva','Meio','Atirador','Suporte'];
+const TC={S:'#ff6b5b',A:'#f2c14e',B:'#45d6c8',C:'#6b9bff',D:'#8aa0a6'};
+// [nome, rota, tier, winrate, pickrate, banrate, variação semanal do winrate]
+const CH=[
+['Jinx','Atirador','S',.532,.142,.081,.012],['Caitlyn','Atirador','A',.514,.188,.124,.004],['Ezreal','Atirador','B',.497,.201,.032,-.006],['Kai\'Sa','Atirador','A',.509,.165,.044,.009],['Ashe','Atirador','C',.493,.071,.012,-.011],
+['Darius','Topo','S',.528,.096,.142,.015],['Garen','Topo','A',.521,.088,.041,.003],['Jax','Topo','B',.503,.077,.118,-.004],['Teemo','Topo','D',.481,.051,.133,-.013],
+['Lee Sin','Selva','B',.489,.181,.091,-.002],['Vi','Selva','S',.531,.083,.022,.018],['Kayn','Selva','A',.515,.104,.067,.006],['Shaco','Selva','C',.494,.049,.101,-.008],
+['Ahri','Meio','A',.516,.131,.038,.007],['Yasuo','Meio','C',.491,.152,.171,-.009],['Annie','Meio','S',.534,.061,.015,.021],['Syndra','Meio','B',.502,.073,.019,.001],
+['Thresh','Suporte','B',.501,.148,.048,.002],['Nautilus','Suporte','S',.527,.109,.062,.014],['Lulu','Suporte','A',.518,.094,.071,.005],['Pyke','Suporte','D',.479,.066,.094,-.012]
+];
+let elo='Ouro',rota='Todas';
+const chips=(el,list,cur,set)=>{el.innerHTML=list.map(x=>`<button class="chip" aria-pressed="${x===cur}">${esc(x)}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(b){set(b.textContent);home()}}};
+// Pequena variação por elo, para os filtros mostrarem a ideia
+const adj=(c)=>{const k=ELOS.indexOf(elo)-1;return {wr:c[3]+k*0.004*(c[0].length%3-1)}};
+function home(){
+  chips($('#fElo'),ELOS,elo,v=>elo=v);chips($('#fRota'),ROTAS,rota,v=>rota=v);
+  const list=CH.filter(c=>rota==='Todas'||c[1]===rota);
+  $('#board').innerHTML=['S','A','B','C','D'].map(t=>{const cs=list.filter(c=>c[2]===t);return `<div class="tier"><div class="tl" style="background:${TC[t]}">${t}</div><div class="toks">${cs.length?cs.map(c=>`<a class="tok" href="#campeao" data-c="${esc(c[0])}">${av(c[0])}<span><b>${esc(c[0])}</b><small>${esc(c[1])} · ${pct(adj(c).wr)}</small></span></a>`).join(''):'<span style="color:var(--mute);padding:8px">Nenhum campeão neste tier</span>'}</div></div>`}).join('');
+  const r=[...list].sort((a,b)=>b[6]-a[6]).slice(0,5);const mx=Math.max(...r.map(c=>Math.abs(c[6])));
+  $('#riseT').textContent=`Quem mais subiu nesta semana (${elo})`;
+  $('#rise').innerHTML=r.map(c=>`<div class="row"><span>${esc(c[0])}</span><span class="bar"><i style="width:${Math.abs(c[6])/mx*100}%;${c[6]<0?'background:var(--co)':''}"></i></span><span class="v ${c[6]<0?'dn':'up'}">${c[6]>0?'+':''}${(c[6]*100).toFixed(1).replace('.',',')} p.p.</span></div>`).join('');
+}
+$('#board').addEventListener('click',e=>{const a=e.target.closest('[data-c]');if(a)cur=a.dataset.c});
+
+// Campeão (Jinx com detalhe completo; os outros reaproveitam a estrutura)
+let cur='Jinx',tab='Build';
+const BUILD=[['Mata-Cráquens','#45d6c8'],['Grevas do Berserker','#6b9bff'],['Gume do Infinito','#f2c14e'],['Dançarina Fantasma','#ff6b5b'],['Lembrete Mortal','#c48bff']];
+const SK={Q:[1,4,6,7,9],W:[2,14,15,17,18],E:[3,8,10,12,13],R:[5,11,16]};
+const MU=[['Nami',.561],['Ashe',.548],['Sivir',.541],['Draven',.452],['Samira',.461],['Caitlyn',.472]];
+function champ(){
+  const c=CH.find(x=>x[0]===cur)||CH[0];
+  $('#cAv').outerHTML=`<div class="av" id="cAv" style="background:${hue(c[0])}">${esc(c[0].slice(0,2))}</div>`;
+  $('#cNome').textContent=c[0];$('#cSub').textContent=`${c[1]} · Tier ${c[2]} no ${elo} · patch 26.24 · 18.420 partidas no recorte (exemplo)`;
+  $('#cElo').innerHTML=ELOS.map(e=>`<option ${e===elo?'selected':''}>${esc(e)}</option>`).join('');
+  $('#cFigs').innerHTML=[['Taxa de vitória',pct(adj(c).wr),c[6]],['Taxa de escolha',pct(c[4])],['Taxa de banimento',pct(c[5])],['Vitória aos 25+ min',pct(adj(c).wr+.021)]].map(f=>`<div class="fig1"><div class="num">${f[1]}</div><span>${f[0]}${f[2]!==undefined?` · <b class="${f[2]<0?'dn':'up'}">${f[2]>0?'+':''}${(f[2]*100).toFixed(1).replace('.',',')} p.p. na semana</b>`:''}</span></div>`).join('');
+  $('#cTabs').innerHTML=['Build','Runas','Matchups','Wiki'].map(t=>`<button role="tab" aria-selected="${t===tab}">${t}</button>`).join('');
+  const B={
+  Build:`<div class="grid2" style="margin-top:0"><div class="card"><h3>Itens principais · 54,9% de vitória</h3><div class="path">${BUILD.map((b,i)=>`${i?'<span class="arrow" aria-hidden="true">›</span>':''}<div class="item"><div style="background:${b[1]}">${i+1}</div>${esc(b[0])}</div>`).join('')}</div></div>
+  <div class="card"><h3>Ordem de habilidades</h3><div class="skills">${['Q','W','E','R'].map(k=>`<span class="k">${k}</span>`+Array.from({length:18},(_,i)=>`<span class="${SK[k].includes(i+1)?'on'+(k==='R'?' r':''):''}">${SK[k].includes(i+1)?i+1:''}</span>`).join('')).join('')}</div><p class="sample">Maximize Q, depois E. Ultimate nos níveis 6, 11 e 16.</p></div></div>`,
+  Runas:`<div class="grid2" style="margin-top:0"><div class="card"><h3>Precisão · 53,8% de vitória</h3>${['Ritmo Fatal','Triunfo','Lenda: Linhagem','Golpe de Misericórdia'].map((r,i)=>`<div class="row"><span>${r}</span><span class="bar"><i style="width:${[78,91,64,70][i]}%"></i></span><span class="v">${[78,91,64,70][i]}%</span></div>`).join('')}</div><div class="card"><h3>Secundária: Inspiração</h3>${['Calçados Mágicos','Entrega de Biscoitos'].map((r,i)=>`<div class="row"><span>${r}</span><span class="bar"><i style="width:${[58,52][i]}%"></i></span><span class="v">${[58,52][i]}%</span></div>`).join('')}<p class="sample">Percentual de partidas em que a runa foi escolhida.</p></div></div>`,
+  Matchups:`<div class="card"><h3>Contra quem ${esc(c[0])} vai bem e mal na rota</h3>${MU.map(m=>`<div class="row"><span>${esc(m[0])}</span><span class="bar"><i style="width:${(m[1]-.4)/.2*100}%;${m[1]<.5?'background:var(--co)':''}"></i></span><span class="v ${m[1]<.5?'dn':'up'}">${pct(m[1])}</span></div>`).join('')}<p class="sample">Taxa de vitória de ${esc(c[0])} no confronto direto. Diferença de ouro aos 15 min entra na versão do site.</p></div>`,
+  Wiki:`<div class="grid2" style="margin-top:0"><div class="card"><h3>Para quem está começando</h3><p style="margin:0">${esc(c[0])} é uma atiradora que fica mais forte a cada abate: a passiva <b>Empolgação!</b> dá velocidade quando ela participa de uma eliminação. Fique atrás do seu suporte, troque de arma com <b>Troca-troca!</b> conforme a distância e guarde <b>Mordedores Flamejantes</b> para se defender de quem pular em você.</p></div>
+  <div class="card"><h3>Habilidades</h3><table><tbody>${[['P','Empolgação!'],['Q','Troca-troca!'],['W','Zap!'],['E','Mordedores Flamejantes!'],['R','Super Mega Míssil da Morte!']].map(h=>`<tr><td style="width:2.5em"><b>${h[0]}</b></td><td>${h[1]}</td></tr>`).join('')}</tbody></table><p class="sample">No site, textos e números vêm do Data Dragon em pt_BR, atualizados a cada patch.</p></div></div>`};
+  $('#cBody').innerHTML=B[tab];
+}
+$('#cTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){tab=b.textContent;champ()}});
+$('#cElo').addEventListener('change',e=>{elo=e.target.value;champ()});
+
+// Perfil e Coach
+const HIST=[[1,'Jinx','9/2/11','7,4','26:12'],[1,'Kai\'Sa','6/4/8','6,1','31:40'],[0,'Jinx','3/7/5','5,2','28:03'],[0,'Ezreal','2/6/4','5,8','24:51'],[1,'Jinx','12/3/7','7,9','33:17'],[0,'Caitlyn','4/5/2','6,0','22:09']];
+$('#hist').innerHTML=HIST.map(h=>`<div class="match"><span class="s" style="background:${h[0]?'var(--cy)':'var(--co)'}"></span>${av(h[1])}<span><b>${esc(h[1])}</b><br><small style="color:var(--mute)">${h[0]?'Vitória':'Derrota'} · ${h[4]}</small></span><span class="v num" style="font-size:20px">${h[2]}</span><span class="v cs" style="color:var(--mute)">${h[3]} CS/min</span></div>`).join('');
+// [métrica, valor do jogador, mediana do elo, percentil do jogador, dica]
+const TIPS=[
+['Farm por minuto','6,1','6,8',28,'Você perde em média 14 tropas até os 10 minutos. Treine o último golpe no modo prática por 10 minutos antes de jogar ranqueada.'],
+['Mortes antes dos 15 min','2,4','1,6',19,'Metade dessas mortes acontece sem visão do caçador inimigo. Com a rota empurrada, recue ou peça sentinela antes de avançar.'],
+['Visão por minuto','0,42','0,55',33,'Compre Sentinela de Controle em toda volta à base: você comprou em só 3 de 10 partidas.'],
+['Dano por ouro','1,38','1,21',74,'Seu ponto forte: você converte ouro em dano melhor que a maioria do elo. Continue priorizando lutas com o grupo no meio do jogo.']];
+$('#tips').innerHTML=TIPS.map(t=>`<div class="tip"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>${t[0]}</b><span class="v">você <b>${t[1]}</b> · elo ${t[2]}</span></div><div class="meter" role="img" aria-label="Percentil ${t[3]} no elo"><em style="left:50%"></em><b style="left:${t[3]}%"></b></div><p>${t[4]}</p></div>`).join('');
+
+// CBLOL (fictício)
+const TAB=[['Lobos do Norte',8,1],['Furacão Gaming',7,2],['Serra Azul',6,3],['Mangue Esports',5,4],['Capivaras',4,5],['Oito Bits',3,6],['Vento Sul',2,7],['Ipê Roxo',1,8]];
+$('#tab').innerHTML=TAB.map((t,i)=>`<tr><td>${i+1}</td><td>${esc(t[0])}</td><td class="n">${t[1]}</td><td class="n">${t[2]}</td><td class="n ${t[1]-t[2]<0?'dn':'up'}">${t[1]-t[2]>0?'+':''}${t[1]-t[2]}</td></tr>`).join('');
+$('#jogos').innerHTML=[['Sáb 13/12','Lobos do Norte','Capivaras','13h'],['Sáb 13/12','Furacão Gaming','Serra Azul','16h'],['Dom 14/12','Mangue Esports','Oito Bits','13h']].map(j=>`<div class="row" style="grid-template-columns:5.5em minmax(0,1fr) max-content"><span style="color:var(--mute)">${j[0]}</span><span>${esc(j[1])} <span style="color:var(--mute)">x</span> ${esc(j[2])}</span><span class="v">${j[3]}</span></div>`).join('');
+$('#proPicks').innerHTML=[['Vi',.44],['Nautilus',.39],['Ahri',.33],['Kai\'Sa',.31]].map(p=>`<div class="row">${'<span>'+esc(p[0])+'</span>'}<span class="bar"><i style="width:${p[1]*200}%"></i></span><span class="v">${pct(p[1])} dos jogos</span></div>`).join('');
+
+$('#busca').addEventListener('submit',e=>{e.preventDefault();location.hash='perfil'});
+
+function route(){
+  const v=(location.hash.slice(1)||'inicio');const ok=['inicio','campeao','perfil','cblol'].includes(v)?v:'inicio';
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+ok));
+  document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+ok));
+  if(ok==='inicio')home();if(ok==='campeao')champ();
+  window.scrollTo(0,0);
+}
+addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>
