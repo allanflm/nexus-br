@@ -6,6 +6,12 @@
       "source": "anthropics/skills",
       "sourceType": "github"
     },
+    "motion-design": {
+      "commit": "d77a9fc8cb371cab1ba5420df5bfd232cd14c9bb",
+      "skillPath": "skills/motion-design/SKILL.md",
+      "source": "lottiefiles/motion-design-skill",
+      "sourceType": "github"
+    },
     "ui-ux-pro-max": {
       "commit": "c07c6f51911d87841fefb4589e0ebeeb39e3b6d7",
       "skillPath": ".claude/skills/ui-ux-pro-max/SKILL.md",

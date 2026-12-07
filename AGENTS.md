@@ -23,6 +23,7 @@ As skills ficam em `.claude/skills/`, copiadas das origens no commit registrado 
 
 - `frontend-design` e `ui-ux-pro-max`: ao criar ou mudar o visual de uma página.
 - `unslop`: para tirar a cara de "feito por IA" de uma tela (gradientes, brilhos, emojis, rótulos em caixa alta). Audita, propõe uma direção e corrige em nove passes. Os scripts dela (captura de página e vídeo do antes e depois) precisam de Playwright e ffmpeg.
+- `motion-design`: em toda animação ou transição (duração, curva, ordem de entrada). Só texto, sem scripts. Quando conflitar com a `unslop`, vale a `unslop`: animação só com propósito, nada pulsando à toa, e sempre com alternativa para `prefers-reduced-motion`. Ignore a sugestão de instalar o Creator MCP da LottieFiles.
 - `vercel-react-best-practices` e `vercel-composition-patterns`: ao escrever ou revisar React.
 - `web-design-guidelines`: para revisar a interface antes de abrir o PR.
 - `dataviz` (global): em todo gráfico.
