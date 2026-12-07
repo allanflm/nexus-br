@@ -30,7 +30,7 @@ Riot API, Data Dragon, Leaguepedia
 
 ## Progresso
 
-- [x] Protótipo navegável (`prototype/index.html`)
+- [x] Protótipo navegável (local, fora do repositório)
 - [x] Fundação: CI, pre-commit e skills
 - [ ] Ambiente Databricks: perfil, catálogo, volume e segredos
 - [ ] Coleta: cliente da Riot API com controle de limite, ladder e partidas
