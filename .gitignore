@@ -1,0 +1,23 @@
+# Dados locais
+data/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Node
+node_modules/
+.next/
+
+# Variáveis de ambiente
+.env
+.env*.local
+
+# Editores e sistema
+.vscode/*
+!.vscode/tasks.json
+!.vscode/settings.json
+.idea/
+.DS_Store
+Thumbs.db
