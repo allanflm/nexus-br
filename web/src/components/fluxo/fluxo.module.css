@@ -1,0 +1,254 @@
+/* Fluxo de dados animado: um ciclo de 10 s em que o pacote de dados desce
+   pelas etapas e cada cartão acende quando o dado chega nele. */
+
+.fluxo {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.fontes {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.estreito {
+  width: min(100%, 460px);
+}
+
+.largo {
+  width: min(100%, 620px);
+}
+
+.cartao {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px;
+  background: #111116;
+  border: 1px solid #27272f;
+  border-radius: 12px;
+  animation: acender 10s linear infinite var(--atraso, 0s);
+}
+
+.vertical {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 16px;
+}
+
+.emoji {
+  font-size: 28px;
+  line-height: 1;
+}
+
+.rotulo {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8b8b96;
+}
+
+.nome {
+  margin: 0;
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 700;
+  color: #fafafa;
+}
+
+.descricao {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: #a1a1aa;
+}
+
+.selo {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.verde {
+  background: rgb(16 185 129 / 14%);
+  color: #34d399;
+}
+
+.ambar {
+  background: rgb(245 158 11 / 14%);
+  color: #fbbf24;
+}
+
+.cinza {
+  background: rgb(161 161 170 / 14%);
+  color: #d4d4d8;
+}
+
+.roxo {
+  background: rgb(99 102 241 / 16%);
+  color: #a5b4fc;
+  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+}
+
+.databricks {
+  width: 100%;
+  padding: 20px 24px 24px;
+  background: rgb(99 102 241 / 6%);
+  border: 1px solid rgb(99 102 241 / 35%);
+  border-radius: 16px;
+}
+
+.faixa {
+  margin: 0 0 16px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #c7d2fe;
+}
+
+.camadas {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr) 40px minmax(0, 1fr) 40px minmax(0, 1fr)
+    40px minmax(0, 1fr);
+  align-items: stretch;
+}
+
+.passo {
+  display: contents;
+}
+
+/* Linha vertical entre etapas, com o pacote descendo por ela */
+.conector {
+  position: relative;
+  width: 2px;
+  height: 48px;
+  background: #3f3f52;
+}
+
+.conectorH {
+  position: relative;
+  align-self: center;
+  height: 2px;
+  background: #3f3f52;
+}
+
+.pacote {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #c7d2fe;
+  box-shadow: 0 0 14px 3px #818cf8;
+  opacity: 0;
+}
+
+.conector .pacote {
+  left: -4px;
+  top: -5px;
+  animation: descer 10s linear infinite var(--atraso, 0s);
+}
+
+.conectorH .pacote {
+  top: -4px;
+  left: -5px;
+  animation: avancar 10s linear infinite var(--atraso, 0s);
+}
+
+@keyframes acender {
+  0%,
+  22% {
+    border-color: #6366f1;
+    box-shadow:
+      0 0 0 1px #6366f1,
+      0 0 36px rgb(99 102 241 / 45%);
+  }
+  38%,
+  100% {
+    border-color: #27272f;
+    box-shadow: 0 0 0 0 rgb(99 102 241 / 0%);
+  }
+}
+
+@keyframes descer {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  2%,
+  9% {
+    opacity: 1;
+  }
+  9% {
+    transform: translateY(var(--curso, 48px));
+  }
+  10%,
+  100% {
+    opacity: 0;
+    transform: translateY(var(--curso, 48px));
+  }
+}
+
+@keyframes avancar {
+  0% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+  2%,
+  9% {
+    opacity: 1;
+  }
+  9% {
+    transform: translateX(var(--curso, 40px));
+  }
+  10%,
+  100% {
+    opacity: 0;
+    transform: translateX(var(--curso, 40px));
+  }
+}
+
+/* Em telas estreitas as camadas viram coluna e o conector fica vertical */
+@media (max-width: 820px) {
+  .fontes {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .camadas {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: stretch;
+  }
+
+  .conectorH {
+    justify-self: center;
+    width: 2px;
+    height: 32px;
+    --curso: 32px;
+  }
+
+  .conectorH .pacote {
+    top: -5px;
+    left: -4px;
+    animation-name: descer;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cartao,
+  .pacote {
+    animation: none;
+  }
+}
