@@ -2,7 +2,7 @@
 
 Plataforma de dados de ponta a ponta para **League of Legends no servidor brasileiro**: partidas reais coletadas da Riot API passam pelo Databricks e viram um site em português com meta por elo, builds, wiki para iniciantes, CBLOL e um coach com IA.
 
-**Site:** https://web-six-delta-93.vercel.app/ (em construção)
+**Site:** https://nexus-br-lol.vercel.app/ (em construção)
 
 > Projeto em construção. O progresso está abaixo e cada passo entra por pull request.
 
