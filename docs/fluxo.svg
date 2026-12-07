@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 150" width="880" height="150" role="img" aria-labelledby="t">
+<title id="t">Fluxo do Nexus BR: Riot API, Data Dragon e Leaguepedia entram no Databricks (Bronze, Silver, Gold), vão para o Postgres e chegam ao site.</title>
+<style>text{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}.sub{font-family:ui-monospace,"SF Mono",Consolas,monospace;font-size:11px;fill:#85858b}.ttl{font-size:14px;font-weight:600;fill:#ededed}@keyframes dot{0%{transform:translateX(60.0px);opacity:0}3.91%{transform:translateX(60.0px);opacity:1;animation-timing-function:cubic-bezier(.2,0,0,1)}9.37%{transform:translateX(60.0px);opacity:1;animation-timing-function:cubic-bezier(.2,0,0,1)}18.75%{transform:translateX(212.0px);opacity:1}23.44%{transform:translateX(212.0px);opacity:1;animation-timing-function:cubic-bezier(.2,0,0,1)}32.81%{transform:translateX(364.0px);opacity:1}37.50%{transform:translateX(364.0px);opacity:1;animation-timing-function:cubic-bezier(.2,0,0,1)}46.88%{transform:translateX(516.0px);opacity:1}51.56%{transform:translateX(516.0px);opacity:1;animation-timing-function:cubic-bezier(.2,0,0,1)}60.94%{transform:translateX(668.0px);opacity:1}65.62%{transform:translateX(668.0px);opacity:1;animation-timing-function:cubic-bezier(.2,0,0,1)}75.00%{transform:translateX(820.0px);opacity:1}93.75%{transform:translateX(820.0px);opacity:1}100%{transform:translateX(820.0px);opacity:0}}.dot{animation:dot 6.4s linear infinite}@keyframes n0{0%,2.34%{opacity:0}6.25%,93.75%{opacity:1}100%{opacity:0}}.n0{animation:n0 6.4s cubic-bezier(.2,0,0,1) infinite}@keyframes n1{0%,17.97%{opacity:0}21.87%,93.75%{opacity:1}100%{opacity:0}}.n1{animation:n1 6.4s cubic-bezier(.2,0,0,1) infinite}@keyframes n2{0%,32.03%{opacity:0}35.94%,93.75%{opacity:1}100%{opacity:0}}.n2{animation:n2 6.4s cubic-bezier(.2,0,0,1) infinite}@keyframes n3{0%,46.09%{opacity:0}50.00%,93.75%{opacity:1}100%{opacity:0}}.n3{animation:n3 6.4s cubic-bezier(.2,0,0,1) infinite}@keyframes n4{0%,60.16%{opacity:0}64.06%,93.75%{opacity:1}100%{opacity:0}}.n4{animation:n4 6.4s cubic-bezier(.2,0,0,1) infinite}@keyframes n5{0%,74.22%{opacity:0}78.12%,93.75%{opacity:1}100%{opacity:0}}.n5{animation:n5 6.4s cubic-bezier(.2,0,0,1) infinite}@media (prefers-reduced-motion:reduce){.dot{animation:none;opacity:0}.on{animation:none;opacity:1}}</style>
+<rect width="880" height="150" rx="12" fill="#141415"/>
+<path d="M162 44V36H566V44" fill="none" stroke="rgb(237 237 237/.22)"/>
+<text x="364.0" y="28" text-anchor="middle" class="sub">Databricks · job diário</text>
+<line x1="60.0" y1="88.0" x2="820.0" y2="88.0" stroke="rgb(237 237 237/.14)" stroke-dasharray="3 5"/>
+<circle class="dot" cx="0" cy="88.0" r="4.5" fill="#c5f04a"/>
+<rect x="10" y="58" width="100" height="60" rx="8" fill="#19191b" stroke="rgb(237 237 237/.14)"/>
+<rect class="on n0" x="10.5" y="58.5" width="99" height="59" rx="7.5" fill="none" stroke="#c5f04a" opacity="0"/>
+<text x="60.0" y="84" text-anchor="middle" class="ttl">Riot API</text>
+<text x="60.0" y="102" text-anchor="middle" class="sub">3 fontes</text>
+<rect x="162" y="58" width="100" height="60" rx="8" fill="#19191b" stroke="rgb(237 237 237/.14)"/>
+<rect class="on n1" x="162.5" y="58.5" width="99" height="59" rx="7.5" fill="none" stroke="#c5f04a" opacity="0"/>
+<text x="212.0" y="84" text-anchor="middle" class="ttl">Bronze</text>
+<text x="212.0" y="102" text-anchor="middle" class="sub">bruto</text>
+<rect x="314" y="58" width="100" height="60" rx="8" fill="#19191b" stroke="rgb(237 237 237/.14)"/>
+<rect class="on n2" x="314.5" y="58.5" width="99" height="59" rx="7.5" fill="none" stroke="#c5f04a" opacity="0"/>
+<text x="364.0" y="84" text-anchor="middle" class="ttl">Silver</text>
+<text x="364.0" y="102" text-anchor="middle" class="sub">limpo</text>
+<rect x="466" y="58" width="100" height="60" rx="8" fill="#19191b" stroke="rgb(237 237 237/.14)"/>
+<rect class="on n3" x="466.5" y="58.5" width="99" height="59" rx="7.5" fill="none" stroke="#c5f04a" opacity="0"/>
+<text x="516.0" y="84" text-anchor="middle" class="ttl">Gold</text>
+<text x="516.0" y="102" text-anchor="middle" class="sub">métricas</text>
+<rect x="618" y="58" width="100" height="60" rx="8" fill="#19191b" stroke="rgb(237 237 237/.14)"/>
+<rect class="on n4" x="618.5" y="58.5" width="99" height="59" rx="7.5" fill="none" stroke="#c5f04a" opacity="0"/>
+<text x="668.0" y="84" text-anchor="middle" class="ttl">Postgres</text>
+<text x="668.0" y="102" text-anchor="middle" class="sub">Neon</text>
+<rect x="770" y="58" width="100" height="60" rx="8" fill="#19191b" stroke="rgb(237 237 237/.14)"/>
+<rect class="on n5" x="770.5" y="58.5" width="99" height="59" rx="7.5" fill="none" stroke="#c5f04a" opacity="0"/>
+<text x="820.0" y="84" text-anchor="middle" class="ttl">Site</text>
+<text x="820.0" y="102" text-anchor="middle" class="sub">Vercel</text>
+<text x="10" y="140" class="sub">Data Dragon e Leaguepedia entram junto com a Riot API</text>
+</svg>
