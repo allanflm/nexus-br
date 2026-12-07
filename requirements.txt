@@ -1,0 +1,3 @@
+databricks-sdk
+pre-commit
+pytest
