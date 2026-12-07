@@ -17,6 +17,10 @@ Plataforma de dados de ponta a ponta para **League of Legends no servidor brasil
 
 ## Arquitetura
 
+<p align="center">
+  <img src="docs/fluxo.svg" width="880" alt="Fluxo dos dados: Riot API, Data Dragon e Leaguepedia entram no Databricks (Bronze, Silver e Gold, em job diário), seguem para o Postgres no Neon e chegam ao site na Vercel">
+</p>
+
 ```
 Riot API, Data Dragon, Leaguepedia
   → Databricks (landing → Bronze → Silver → Gold, job diário)
