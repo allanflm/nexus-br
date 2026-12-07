@@ -13,6 +13,13 @@
       "sourceType": "github",
       "note": "Sem a pasta scripts/tests"
     },
+    "unslop": {
+      "commit": "8091f22aaf303843caf45528541f746b4767e3de",
+      "skillPath": "skills/unslop/SKILL.md",
+      "source": "heydamir/unslop",
+      "sourceType": "github",
+      "note": "CC BY 4.0, crédito a Damir Sokolovsky mantido nos arquivos"
+    },
     "vercel-composition-patterns": {
       "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
       "skillPath": "skills/composition-patterns/SKILL.md",

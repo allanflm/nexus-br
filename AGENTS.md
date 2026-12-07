@@ -22,6 +22,7 @@ python -m venv .venv; .\.venv\Scripts\pip install -r requirements.txt   # uma ve
 As skills ficam em `.claude/skills/`, copiadas das origens no commit registrado em `skills-lock.json`. São código de terceiros: antes de adicionar ou atualizar uma, leia o `SKILL.md` e os scripts dela.
 
 - `frontend-design` e `ui-ux-pro-max`: ao criar ou mudar o visual de uma página.
+- `unslop`: para tirar a cara de "feito por IA" de uma tela (gradientes, brilhos, emojis, rótulos em caixa alta). Audita, propõe uma direção e corrige em nove passes. Os scripts dela (captura de página e vídeo do antes e depois) precisam de Playwright e ffmpeg.
 - `vercel-react-best-practices` e `vercel-composition-patterns`: ao escrever ou revisar React.
 - `web-design-guidelines`: para revisar a interface antes de abrir o PR.
 - `dataviz` (global): em todo gráfico.
