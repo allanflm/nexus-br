@@ -23,4 +23,18 @@ repos:
         args: [--fix]
       - id: ruff-format
 
-  # Os hooks do site (Prettier e ESLint) entram junto com a pasta web/
+  # Rodam com o node_modules de web/ (npm install dentro da pasta, uma vez)
+  - repo: local
+    hooks:
+      - id: prettier
+        name: prettier
+        entry: npm --prefix web run format
+        language: system
+        files: ^web/
+        pass_filenames: false
+      - id: eslint
+        name: eslint
+        entry: npm --prefix web run lint
+        language: system
+        files: ^web/
+        pass_filenames: false

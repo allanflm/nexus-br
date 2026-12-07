@@ -20,7 +20,24 @@ jobs:
         with:
           python-version: "3.14"
       - run: pip install pre-commit
-      # no-commit-to-branch só faz sentido na máquina de quem commita
-      - run: SKIP=no-commit-to-branch pre-commit run --all-files --show-diff-on-failure
+      # no-commit-to-branch só faz sentido na máquina de quem commita;
+      # Prettier e ESLint rodam no job do site, que instala o node_modules
+      - run: SKIP=no-commit-to-branch,prettier,eslint pre-commit run --all-files --show-diff-on-failure
 
-  # O job do site (lint, formatação e build do Next.js) entra junto com a pasta web/
+  site:
+    name: Lint, formatação e build do site
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run build
