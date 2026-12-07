@@ -1,6 +1,9 @@
 # Dados locais
 data/
 
+# Protótipo local (só na máquina, fora do GitHub)
+prototype/
+
 # Python
 .venv/
 __pycache__/
