@@ -1,0 +1,10 @@
+line-length = 120
+src = ["src"]
+# Disponíveis em todo notebook do Databricks
+builtins = ["spark", "dbutils", "display"]
+# Skills de terceiros: ficam como vieram da origem
+extend-exclude = [".claude"]
+
+[lint]
+select = ["E4", "E7", "E9", "F", "I", "B", "UP"]
+ignore = ["E741"]

@@ -9,6 +9,23 @@ A arquitetura segue a do projeto `allanflm/cinestream-data-platform`: quando hou
 - Nada vai direto para a `main`: crie uma branch (`feat/`, `fix/`, `chore/` ou `docs/`) e abra um pull request.
 - Um passo por PR, com o porquê no corpo da mensagem. O merge é sempre feito pelo Allan.
 
+## Comandos
+
+```powershell
+python -m venv .venv; .\.venv\Scripts\pip install -r requirements.txt   # uma vez
+.\.venv\Scripts\pre-commit install                                      # uma vez por clone
+.\.venv\Scripts\pre-commit run --all-files                              # todos os checks locais
+```
+
+## Skills
+
+As skills ficam em `.claude/skills/`, copiadas das origens no commit registrado em `skills-lock.json`. São código de terceiros: antes de adicionar ou atualizar uma, leia o `SKILL.md` e os scripts dela.
+
+- `frontend-design` e `ui-ux-pro-max`: ao criar ou mudar o visual de uma página.
+- `vercel-react-best-practices` e `vercel-composition-patterns`: ao escrever ou revisar React.
+- `web-design-guidelines`: para revisar a interface antes de abrir o PR.
+- `dataviz` (global): em todo gráfico.
+
 ## Dados
 
 - O repositório é público: nunca versione tokens. A chave da Riot e a URL do Postgres ficam em segredos do Databricks (escopo `nexus`) e em variáveis de ambiente da Vercel.
