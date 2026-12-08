@@ -34,10 +34,10 @@ resources:
         quartz_cron_expression: "0 0 8 * * ?"
         timezone_id: America/Sao_Paulo
         pause_status: PAUSED
-      # Tamanho da coleta. Para uma rodada maior: databricks bundle run pipeline --params jogadores_por_elo=20
+      # Tamanho da coleta. Para uma rodada maior: databricks bundle run pipeline --params partidas_por_elo=50
       parameters:
-        - name: jogadores_por_elo
-          default: "5"
+        - name: partidas_por_elo
+          default: "10"
         - name: partidas_por_jogador
           default: "2"
         - name: dias

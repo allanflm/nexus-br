@@ -12,8 +12,10 @@
 # MAGIC
 # MAGIC Tudo fica em pastas `ingest_date=AAAA-MM-DD`, o dia da coleta.
 # MAGIC
-# MAGIC **Amostragem:** sorteia alguns jogadores de cada elo e pega as partidas mais recentes deles que ainda não
-# MAGIC foram coletadas. Toda chamada passa pelo `riot_client`, que respeita o limite da chave.
+# MAGIC **Amostragem:** em cada elo, sorteia jogadores do ladder e pega as partidas mais recentes deles que ainda não
+# MAGIC foram coletadas, até chegar em `partidas_por_elo`. Muitos jogadores passam dias sem jogar ranqueada, então o
+# MAGIC sorteio continua até bater a meta (ou desistir depois de tentar 3 jogadores por partida da meta).
+# MAGIC Toda chamada passa pelo `riot_client`, que respeita o limite da chave.
 
 # COMMAND ----------
 
@@ -27,12 +29,12 @@ from datetime import UTC, datetime, timedelta
 
 from riot_client import RiotClient
 
-dbutils.widgets.text("jogadores_por_elo", "5")
+dbutils.widgets.text("partidas_por_elo", "10")
 dbutils.widgets.text("partidas_por_jogador", "2")
 dbutils.widgets.text("dias", "3")
 dbutils.widgets.text("max_minutos", "20")
 
-PLAYERS_PER_TIER = int(dbutils.widgets.get("jogadores_por_elo"))
+MATCHES_PER_TIER = int(dbutils.widgets.get("partidas_por_elo"))
 MATCHES_PER_PLAYER = int(dbutils.widgets.get("partidas_por_jogador"))
 LOOKBACK_DAYS = int(dbutils.widgets.get("dias"))
 MAX_MINUTES = float(dbutils.widgets.get("max_minutos"))
@@ -94,12 +96,15 @@ collected_by_tier = dict.fromkeys(players_by_tier, 0)
 out_of_time = False
 
 for tier, players in players_by_tier.items():
-    for puuid in random.sample(players, min(PLAYERS_PER_TIER, len(players))):
+    for puuid in random.sample(players, min(3 * MATCHES_PER_TIER, len(players))):
+        if collected_by_tier[tier] >= MATCHES_PER_TIER:
+            break
         if time.monotonic() - started > MAX_MINUTES * 60:
             out_of_time = True
             break
         new_ids = [i for i in client.match_ids(puuid, start_time) if i not in already_collected]
-        for match_id in new_ids[:MATCHES_PER_PLAYER]:
+        remaining = MATCHES_PER_TIER - collected_by_tier[tier]
+        for match_id in new_ids[: min(MATCHES_PER_PLAYER, remaining)]:
             match = client.match(match_id)
             timeline = client.timeline(match_id)
             if match is None or timeline is None:
@@ -126,3 +131,12 @@ if out_of_time:
 
 # Nenhuma partida nova em 10 elos quer dizer que algo deu errado (chave, filtro ou datas)
 assert total > 0, "Nenhuma partida nova foi coletada"
+
+# O resumo fica visível no resultado da tarefa (databricks jobs get-run-output)
+summary = {
+    "partidas": collected_by_tier,
+    "minutos": round(minutes, 1),
+    "chamadas": client.requests_made,
+    "respostas_429": client.throttled,
+}
+dbutils.notebook.exit(json.dumps(summary))
