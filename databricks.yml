@@ -1,0 +1,36 @@
+# Job do Databricks. Para publicar uma mudança neste arquivo: databricks bundle deploy
+# Os notebooks vêm do GitHub, então mudar só um notebook não exige deploy.
+bundle:
+  name: nexus
+
+workspace:
+  profile: nexus
+
+# Nada do repositório precisa ser copiado para o workspace
+sync:
+  exclude: ["**"]
+
+# Quem trabalha num fork ou numa branch roda o job com o próprio código:
+#   databricks bundle deploy --var git_branch=minha-branch
+variables:
+  git_url:
+    description: Repositório de onde o job lê os notebooks
+    default: https://github.com/allanflm/nexus-br
+  git_branch:
+    description: Branch de onde o job lê os notebooks
+    default: main
+
+resources:
+  jobs:
+    pipeline:
+      name: Nexus BR - pipeline
+      git_source:
+        git_url: ${var.git_url}
+        git_provider: gitHub
+        git_branch: ${var.git_branch}
+      # Sem agendamento por enquanto: ele entra junto com a coleta da Riot
+      tasks:
+        - task_key: ambiente
+          notebook_task:
+            notebook_path: databricks/00_ambiente
+            source: GIT
