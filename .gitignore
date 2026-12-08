@@ -4,6 +4,9 @@ data/
 # Protótipo local (só na máquina, fora do GitHub)
 prototype/
 
+# Estado local do bundle do Databricks
+.databricks/
+
 # Python
 .venv/
 __pycache__/
