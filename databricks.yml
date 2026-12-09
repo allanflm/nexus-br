@@ -29,11 +29,12 @@ resources:
         git_provider: gitHub
         git_branch: ${var.git_branch}
       # Todo dia às 8h de Brasília (o cinestream, no mesmo workspace, roda às 6h).
-      # Pausado enquanto a chave da Riot for a de desenvolvimento, que vence a cada 24 horas.
+      # A chave de desenvolvimento da Riot vence a cada 24 horas: sem renovar o segredo riot_api_key, a coleta
+      # falha, mas Bronze, Silver e Gold rodam mesmo assim com o que já está na landing.
       schedule:
         quartz_cron_expression: "0 0 8 * * ?"
         timezone_id: America/Sao_Paulo
-        pause_status: PAUSED
+        pause_status: UNPAUSED
       # Tamanho da coleta. Para uma rodada maior: databricks bundle run pipeline --params partidas_por_elo=50
       parameters:
         - name: partidas_por_elo
