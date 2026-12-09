@@ -14,6 +14,7 @@
 # MAGIC | `eventos_itens` | compra, venda, desfazer ou consumo de item | timeline |
 # MAGIC | `habilidades` | ponto de habilidade | timeline |
 # MAGIC | `estado_por_minuto` | jogador em cada minuto da partida | timeline |
+# MAGIC | `campeoes`, `itens`, `runas`, `feiticos` | item do jogo em cada patch: nome em PT-BR e URL da imagem | Data Dragon |
 # MAGIC
 # MAGIC Recria as tabelas a cada execução: rodar de novo dá sempre o mesmo resultado. A validação no final interrompe o
 # MAGIC job se faltar partida, participante ou timeline.
@@ -31,6 +32,21 @@ for folder in ["league", "matches", "timelines"]:
         SELECT * FROM {CATALOG}.bronze.riot_{folder}
         QUALIFY row_number() OVER (PARTITION BY arquivo ORDER BY _ingested_at DESC) = 1
     """)
+
+# Data Dragon: arquivo = <versão>_<tipo>. Cada patch (16.23) fica com a versão mais recente dele (16.23.1)
+spark.sql(f"""
+    CREATE OR REPLACE TEMP VIEW ddragon AS
+    SELECT
+      split_part(arquivo, '_', 1) AS versao,
+      substring_index(split_part(arquivo, '_', 1), '.', 2) AS patch,
+      split_part(arquivo, '_', 2) AS tipo,
+      payload
+    FROM {CATALOG}.bronze.ddragon
+    QUALIFY row_number() OVER (
+      PARTITION BY substring_index(split_part(arquivo, '_', 1), '.', 2), split_part(arquivo, '_', 2)
+      ORDER BY split_part(arquivo, '_', 1) DESC, _ingested_at DESC
+    ) = 1
+""")
 
 # COMMAND ----------
 
@@ -215,6 +231,85 @@ FROM ultimos_timelines AS t,
 
 # COMMAND ----------
 
+# MAGIC %md ## Data Dragon
+
+# COMMAND ----------
+
+CDN = "https://ddragon.leagueoflegends.com/cdn"
+
+spark.sql(f"""
+CREATE OR REPLACE TABLE {CATALOG}.silver.campeoes
+COMMENT 'Campeões de cada patch, do Data Dragon em PT-BR. campeao_id liga com participantes e banimentos.'
+AS
+SELECT
+  d.patch,
+  d.versao,
+  c.value:key::int AS campeao_id,
+  c.key AS chave,
+  c.value:name::string AS nome,
+  c.value:title::string AS titulo,
+  cast(c.value:tags AS array<string>) AS classes,
+  concat('{CDN}/', d.versao, '/img/champion/', c.value:image.full::string) AS imagem_url,
+  concat('{CDN}/img/champion/splash/', c.key, '_0.jpg') AS splash_url
+FROM ddragon AS d, LATERAL variant_explode(d.payload:data) AS c
+WHERE d.tipo = 'champion'
+""")
+
+# completo: item final de Summoner's Rift (mapa 11) que custa a partir de 2.000 de ouro, sem ser consumível
+spark.sql(f"""
+CREATE OR REPLACE TABLE {CATALOG}.silver.itens
+COMMENT 'Itens de cada patch, do Data Dragon em PT-BR. completo marca os itens finais de Summoner''s Rift (sem evolução, a partir de 2.000 de ouro); botas marca as botas.'
+AS
+SELECT
+  d.patch,
+  d.versao,
+  cast(i.key AS int) AS item_id,
+  i.value:name::string AS nome,
+  i.value:gold.total::int AS preco,
+  cast(i.value:tags AS array<string>) AS tags,
+  i.value:into IS NULL
+    AND i.value:gold.total::int >= 2000
+    AND coalesce(i.value:gold.purchasable::boolean, false)
+    AND coalesce(i.value:maps['11']::boolean, false)
+    AND NOT array_contains(coalesce(cast(i.value:tags AS array<string>), array()), 'Consumable') AS completo,
+  array_contains(coalesce(cast(i.value:tags AS array<string>), array()), 'Boots') AS botas,
+  concat('{CDN}/', d.versao, '/img/item/', i.value:image.full::string) AS imagem_url
+FROM ddragon AS d, LATERAL variant_explode(d.payload:data) AS i
+WHERE d.tipo = 'item'
+""")
+
+# As árvores também entram, com linha nula; os fragmentos (5001, 5005...) não estão no Data Dragon
+spark.sql(f"""
+CREATE OR REPLACE TABLE {CATALOG}.silver.runas
+COMMENT 'Runas e árvores de runas de cada patch, do Data Dragon em PT-BR. linha 0 é a runa principal; linha nula é a própria árvore.'
+AS
+SELECT d.patch, d.versao, r.value:id::int AS runa_id, r.value:name::string AS nome,
+  t.value:id::int AS arvore_id, t.value:name::string AS arvore, s.pos AS linha,
+  concat('{CDN}/img/', r.value:icon::string) AS imagem_url
+FROM ddragon AS d,
+  LATERAL variant_explode(d.payload) AS t,
+  LATERAL variant_explode(t.value:slots) AS s,
+  LATERAL variant_explode(s.value:runes) AS r
+WHERE d.tipo = 'runesReforged'
+UNION ALL
+SELECT d.patch, d.versao, t.value:id::int, t.value:name::string, t.value:id::int, t.value:name::string, NULL,
+  concat('{CDN}/img/', t.value:icon::string)
+FROM ddragon AS d, LATERAL variant_explode(d.payload) AS t
+WHERE d.tipo = 'runesReforged'
+""")
+
+spark.sql(f"""
+CREATE OR REPLACE TABLE {CATALOG}.silver.feiticos
+COMMENT 'Feitiços de invocador de cada patch, do Data Dragon em PT-BR. feitico_id liga com feitico_1 e feitico_2 de participantes.'
+AS
+SELECT d.patch, d.versao, f.value:key::int AS feitico_id, f.value:name::string AS nome,
+  concat('{CDN}/', d.versao, '/img/spell/', f.value:image.full::string) AS imagem_url
+FROM ddragon AS d, LATERAL variant_explode(d.payload:data) AS f
+WHERE d.tipo = 'summoner'
+""")
+
+# COMMAND ----------
+
 # MAGIC %md ## Validação
 
 # COMMAND ----------
@@ -227,6 +322,10 @@ TABLES = [
     "eventos_itens",
     "habilidades",
     "estado_por_minuto",
+    "campeoes",
+    "itens",
+    "runas",
+    "feiticos",
 ]
 counts = {table: spark.table(f"{CATALOG}.silver.{table}").count() for table in TABLES}
 for table, count in counts.items():
@@ -251,6 +350,10 @@ checks = {
     """,
     "participantes sem puuid ou campeão": f"""
         SELECT count(*) FROM {CATALOG}.silver.participantes WHERE puuid IS NULL OR campeao IS NULL
+    """,
+    "partidas sem os dados do Data Dragon do patch": f"""
+        SELECT count(*) FROM {CATALOG}.silver.partidas AS p
+        LEFT ANTI JOIN (SELECT DISTINCT patch FROM {CATALOG}.silver.campeoes) AS c USING (patch)
     """,
     "partidas fora da fila solo/duo": f"""
         SELECT count(*) FROM {CATALOG}.silver.partidas WHERE fila <> 420
