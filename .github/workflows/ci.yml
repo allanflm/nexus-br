@@ -24,6 +24,17 @@ jobs:
       # Prettier e ESLint rodam no job do site, que instala o node_modules
       - run: SKIP=no-commit-to-branch,prettier,eslint pre-commit run --all-files --show-diff-on-failure
 
+  testes:
+    name: Testes do Python
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: pip install pytest requests
+      - run: pytest
+
   site:
     name: Lint, formatação e build do site
     runs-on: ubuntu-latest

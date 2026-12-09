@@ -53,7 +53,7 @@ Num fork ou numa branch, publique com `--var git_url=<url do fork>` e `--var git
 
 - [x] Protótipo navegável (local, fora do repositório)
 - [x] Fundação: CI, pre-commit e skills
-- [ ] Ambiente Databricks: perfil, catálogo, volume e segredos
+- [x] Ambiente Databricks: perfil, catálogo, volume e segredos
 - [ ] Coleta: cliente da Riot API com controle de limite, ladder e partidas
 - [ ] Bronze, Silver, Gold e exportação para o Postgres
 - [ ] Site v1: tier list, página de campeão e wiki
