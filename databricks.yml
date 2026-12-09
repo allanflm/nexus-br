@@ -54,3 +54,15 @@ resources:
           notebook_task:
             notebook_path: databricks/01_coleta_riot
             source: GIT
+        # Se a coleta falhar (a chave de desenvolvimento venceu, por exemplo), processa o que já está na landing
+        - task_key: bronze
+          depends_on: [{ task_key: coleta_riot }]
+          run_if: ALL_DONE
+          notebook_task:
+            notebook_path: databricks/02_bronze
+            source: GIT
+        - task_key: silver
+          depends_on: [{ task_key: bronze }]
+          notebook_task:
+            notebook_path: databricks/03_silver
+            source: GIT
