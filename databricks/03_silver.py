@@ -10,6 +10,7 @@
 # MAGIC | `jogadores_elo` | jogador do ladder (o elo mais recente) | ladder |
 # MAGIC | `participantes` | jogador em cada partida | partida |
 # MAGIC | `partidas` | partida | partida |
+# MAGIC | `banimentos` | campeão banido em uma partida | partida |
 # MAGIC | `eventos_itens` | compra, venda, desfazer ou consumo de item | timeline |
 # MAGIC | `habilidades` | ponto de habilidade | timeline |
 # MAGIC | `estado_por_minuto` | jogador em cada minuto da partida | timeline |
@@ -133,6 +134,21 @@ FROM ultimos_matches AS m
 LEFT JOIN elo ON elo.match_id = m.arquivo
 """)
 
+spark.sql(f"""
+CREATE OR REPLACE TABLE {CATALOG}.silver.banimentos
+COMMENT 'Campeões banidos em cada partida, por time. ordem é a vez do banimento (1 a 5 em cada time).'
+AS
+SELECT
+  m.arquivo AS match_id,
+  t.value:teamId::int AS time_id,
+  b.value:pickTurn::int AS ordem,
+  b.value:championId::int AS campeao_id
+FROM ultimos_matches AS m,
+  LATERAL variant_explode(m.payload:info.teams) AS t,
+  LATERAL variant_explode(t.value:bans) AS b
+WHERE b.value:championId::int > 0
+""")
+
 # COMMAND ----------
 
 # MAGIC %md ## Timeline
@@ -203,7 +219,15 @@ FROM ultimos_timelines AS t,
 
 # COMMAND ----------
 
-TABLES = ["jogadores_elo", "participantes", "partidas", "eventos_itens", "habilidades", "estado_por_minuto"]
+TABLES = [
+    "jogadores_elo",
+    "participantes",
+    "partidas",
+    "banimentos",
+    "eventos_itens",
+    "habilidades",
+    "estado_por_minuto",
+]
 counts = {table: spark.table(f"{CATALOG}.silver.{table}").count() for table in TABLES}
 for table, count in counts.items():
     print(f"{table:18} {count:10}")
