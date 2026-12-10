@@ -14,7 +14,8 @@
 
 # COMMAND ----------
 
-CATALOG = "nexus"
+dbutils.widgets.text("catalogo", "nexus")  # outro catálogo só para testar sem mexer em produção
+CATALOG = dbutils.widgets.get("catalogo")
 SCHEMAS = ["landing", "bronze", "silver", "gold"]
 
 spark.sql(f"CREATE CATALOG IF NOT EXISTS {CATALOG}")

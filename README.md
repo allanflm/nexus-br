@@ -47,7 +47,7 @@ O pipeline sobe do zero em qualquer workspace, inclusive no [Free Edition](https
    databricks bundle run pipeline
    ```
 
-Num fork ou numa branch, publique com `--var git_url=<url do fork>` e `--var git_branch=<branch>` para o job ler o seu código.
+Num fork ou numa branch, publique com `--var git_url=<url do fork>` e `--var git_branch=<branch>` para o job ler o seu código. Para testar sem mexer nas tabelas de produção, rode com `--params catalogo=nexus_dev`: ambiente, Data Dragon, Bronze, Silver e Gold usam o catálogo indicado (a coleta da Riot sempre grava na landing de `nexus`).
 
 ## Acesso aos dados por Delta Sharing
 
@@ -67,6 +67,14 @@ O share `nexus_ml` já existe com os schemas `nexus.silver` e `nexus.gold`. Tabe
 3. **Quem recebe** abre *Catalog → Delta Sharing → Shared with me*, escolhe o provedor e cria um catálogo a partir do share `nexus_ml`. As tabelas aparecem como `<catálogo>.silver.*` e `<catálogo>.gold.*`.
 
 Para tirar o acesso: `databricks recipients delete <nome> --profile nexus`.
+
+### O que esperar das tabelas
+
+- **Toda tabela e toda coluna têm comentário**, e toda tabela tem **chave primária** declarada. O job confere antes que a chave não tem nulo nem repetição, e falha se faltar algum comentário.
+- **Nada é descartado em silêncio.** Remakes, partidas com AFK e partidas de menos de 5 minutos ficam na Silver, marcadas: `silver.partidas.partida_valida` diz quais entram nas estatísticas. A Gold só usa as válidas.
+- **O elo é uma foto do ladder do dia da coleta**, não do dia da partida. `pontos_elo` põe o elo numa escala contínua (Ferro IV com 0 PDL = 0, Mestre = 2800), o que dá para comparar e tirar média.
+- **Para o ML**, `gold.ml_jogador_partida` traz uma linha por jogador e partida com o que se sabe até os 10 e os 15 minutos (ouro, XP, farm, abates, objetivos e a diferença para o oponente de rota) e o resultado. Separe treino e teste por `data_partida` e por `match_id`: os 10 jogadores de uma partida não são independentes.
+- Os eventos da timeline (`eventos_itens`, `habilidades`, `abates`, `objetivos`) e as fotos por minuto (`estado_por_minuto`) têm o momento exato de cada coisa, para montar outros recortes sem vazar o fim da partida.
 
 ## Progresso
 

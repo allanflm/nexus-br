@@ -19,7 +19,9 @@ from datetime import UTC, datetime
 
 import requests
 
-ROOT = "/Volumes/nexus/landing/raw/ddragon"
+dbutils.widgets.text("catalogo", "nexus")  # outro catálogo só para testar sem mexer em produção
+CATALOG = dbutils.widgets.get("catalogo")
+ROOT = f"/Volumes/{CATALOG}/landing/raw/ddragon"
 TODAY = datetime.now(UTC).date().isoformat()
 CDN = "https://ddragon.leagueoflegends.com"
 FILES = ["champion", "item", "runesReforged", "summoner"]
