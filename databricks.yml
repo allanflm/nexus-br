@@ -45,13 +45,15 @@ resources:
             op: GREATER_THAN
             value: 3600
       max_concurrent_runs: 1
-      # Todo dia às 8h de Brasília (o cinestream, no mesmo workspace, roda às 6h).
+      # Quando ligado, todo dia às 8h de Brasília (o cinestream, no mesmo workspace, roda às 6h).
       # A chave de desenvolvimento da Riot vence a cada 24 horas: sem renovar o segredo riot_api_key, a coleta
       # falha, mas Bronze, Silver e Gold rodam mesmo assim com o que já está na landing.
       schedule:
         quartz_cron_expression: "0 0 8 * * ?"
         timezone_id: America/Sao_Paulo
-        pause_status: UNPAUSED
+        # Pausado enquanto a chave da Riot for a de desenvolvimento: ela vence em 24 horas e a coleta falharia todo dia.
+        # Com uma chave que não vença, troque para UNPAUSED e rode databricks bundle deploy.
+        pause_status: PAUSED
       # Tamanho da coleta. Para uma rodada maior: databricks bundle run pipeline --params partidas_por_elo=50
       parameters:
         # Catálogo do Unity Catalog. Para testar sem mexer em produção: --params catalogo=nexus_dev
