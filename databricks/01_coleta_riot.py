@@ -27,6 +27,7 @@ import random
 import time
 from datetime import UTC, datetime, timedelta
 
+from logs import Log, numero
 from riot_client import RiotClient
 
 dbutils.widgets.text("partidas_por_elo", "10")
@@ -49,6 +50,15 @@ DIVISIONS = ["I", "II", "III", "IV"]
 
 client = RiotClient(dbutils.secrets.get("nexus", "riot_api_key"))
 started = time.monotonic()
+log = Log("⚔️", "Coleta: Riot API → landing", "nexus")
+
+log.secao("🔑", "Chave da Riot")
+if not client.chave_funciona():
+    raise RuntimeError(
+        "A chave da Riot venceu ou não é válida. Gere outra em developer.riotgames.com e troque o segredo "
+        "riot_api_key do escopo nexus. Para rodar o resto sem ela, use o notebook orquestrador."
+    )
+log.ok("Chave válida")
 
 
 def save(folder: str, name: str, payload) -> None:
@@ -79,8 +89,9 @@ for tier in TIERS:
         save("league", f"{tier}_{division}", entries)
         players_by_tier[tier] += [entry["puuid"] for entry in entries]
 
+log.secao("🏆", "Ladder")
 for tier, players in players_by_tier.items():
-    print(f"{tier:12} {len(players):5} jogadores no ladder")
+    log.ok(f"{tier:12} {numero(len(players)):>7} jogadores")
 
 # COMMAND ----------
 
@@ -94,6 +105,7 @@ already_collected = {
 start_time = int((datetime.now(UTC) - timedelta(days=LOOKBACK_DAYS)).timestamp())
 collected_by_tier = dict.fromkeys(players_by_tier, 0)
 out_of_time = False
+log.secao("🎯", f"Partidas: até {MATCHES_PER_TIER} por elo, em no máximo {MAX_MINUTES:.0f} minutos")
 
 for tier, players in players_by_tier.items():
     for puuid in random.sample(players, min(3 * MATCHES_PER_TIER, len(players))):
@@ -114,6 +126,7 @@ for tier, players in players_by_tier.items():
             save("matches", match_id, match)
             already_collected.add(match_id)
             collected_by_tier[tier] += 1
+    (log.ok if collected_by_tier[tier] else log.aviso)(f"{tier:12} {collected_by_tier[tier]:>7} partidas novas")
     if out_of_time:
         break
 
@@ -121,17 +134,18 @@ for tier, players in players_by_tier.items():
 
 minutes = (time.monotonic() - started) / 60
 total = sum(collected_by_tier.values())
-for tier, count in collected_by_tier.items():
-    print(f"{tier:12} {count:4} partidas novas")
-print(
-    f"\n{total} partidas novas em {minutes:.1f} min, {client.requests_made} chamadas à Riot, {client.throttled} respostas 429"
-)
+log.secao("📡", "Uso da Riot API")
+log.info(f"{numero(client.requests_made)} chamadas, {client.throttled} respostas 429 (limite estourado)")
 if out_of_time:
-    print(f"Parou no limite de {MAX_MINUTES:.0f} minutos; o resto fica para a próxima execução.")
+    log.aviso(f"Parou no limite de {MAX_MINUTES:.0f} minutos; o resto fica para a próxima execução")
+log.fim(f"{numero(total)} partidas novas")
 
 # Nenhuma partida nova em 10 elos quer dizer que algo deu errado (chave, filtro ou datas)
 assert total > 0, "Nenhuma partida nova foi coletada"
 
+# COMMAND ----------
+
+# Célula só para a saída: o Databricks apaga os logs da célula que chama o exit
 # O resumo fica visível no resultado da tarefa (databricks jobs get-run-output)
 summary = {
     "partidas": collected_by_tier,

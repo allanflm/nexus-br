@@ -1,7 +1,7 @@
 line-length = 120
 src = ["databricks"]
 # Disponíveis em todo notebook do Databricks
-builtins = ["spark", "dbutils", "display"]
+builtins = ["spark", "dbutils", "display", "displayHTML"]
 # Skills de terceiros: ficam como vieram da origem
 extend-exclude = [".claude"]
 

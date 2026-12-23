@@ -86,6 +86,16 @@ class RiotClient:
 
         raise RuntimeError(f"A Riot continuou recusando depois de {self.max_retries} tentativas: {url}")
 
+    def chave_funciona(self) -> bool:
+        """Testa a chave com uma chamada leve. False se a Riot recusar (vencida ou inválida)."""
+        self.limiter.acquire()
+        response = self.session.get(f"{PLATFORM}/lol/status/v4/platform-data", timeout=30)
+        self.requests_made += 1
+        if response.status_code in (401, 403):
+            return False
+        response.raise_for_status()
+        return True
+
     # Ladder (servidor BR1)
 
     def apex_league(self, tier: str) -> dict:

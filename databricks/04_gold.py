@@ -29,6 +29,7 @@
 
 import json
 
+from logs import Log, numero
 from tabelas import criar_tabela, problemas
 
 dbutils.widgets.text("catalogo", "nexus")  # outro catálogo só para testar sem mexer em produção
@@ -38,11 +39,12 @@ GOLD = f"{CATALOG}.gold"
 MIN_PARTIDAS_TIER = 10  # menos que isso, o campeão aparece na tier list sem tier
 TOP = 5  # quantas opções de build, runas etc. guardar por campeão
 counts: dict[str, int] = {}
+log = Log("🥇", "Gold: tabelas do site e do ML", CATALOG)
 
 
 def criar(nome: str, consulta: str, descricao: str, colunas: dict[str, str], chave: list[str]) -> None:
     counts[nome] = criar_tabela(spark, f"{GOLD}.{nome}", consulta, descricao, colunas, chave)
-    print(f"{nome:18} {counts[nome]:10}")
+    log.tabela(nome, counts[nome])
 
 
 # Participantes de partidas válidas, cada um duas vezes: no elo da partida e no grupo TODOS
@@ -114,6 +116,8 @@ def option_sql_order(option_columns: dict[str, str]) -> str:
 
 # COMMAND ----------
 
+log.secao("🏆", "Tier list")
+
 criar(
     "tier_list",
     f"""
@@ -178,6 +182,8 @@ criar(
 # MAGIC %md ## Página do campeão
 
 # COMMAND ----------
+
+log.secao("🛡️", "Página do campeão")
 
 # Build: os 3 primeiros itens completos (sem botas), na ordem da primeira compra. Só contam itens que ainda estavam no
 # inventário no fim da partida, o que descarta compras desfeitas e itens vendidos.
@@ -301,6 +307,8 @@ criar(
 
 # COMMAND ----------
 
+log.secao("🎓", "Coach")
+
 # Sem patch: o padrão de farm, ouro e visão de um elo muda pouco de um patch para o outro
 criar(
     "benchmark_elo",
@@ -354,6 +362,8 @@ criar(
 # MAGIC Os valores de um minuto ficam nulos se a partida acabou antes dele.
 
 # COMMAND ----------
+
+log.secao("🤖", "ML: o começo da partida")
 
 criar(
     "ml_jogador_partida",
@@ -527,6 +537,8 @@ criar(
 
 # COMMAND ----------
 
+log.secao("🐉", "Dimensões (Data Dragon)")
+
 # Cópias da Silver: só a Gold vai para o Postgres, e o site precisa dos nomes e das imagens.
 # Os comentários das colunas vêm da própria Silver.
 for silver, gold, chave in [
@@ -569,7 +581,13 @@ win_rate = spark.sql(f"SELECT sum(vitorias) / sum(partidas) FROM {GOLD}.tier_lis
 if not 0.45 <= win_rate <= 0.55:
     found.append(f"taxa de vitória geral de {win_rate:.3f}, longe de 50%")
 
-assert not found, "Problemas na Gold: " + "; ".join(found)
+log.secao("🔎", "Validação")
+log.info(f"Taxa de vitória geral: {win_rate:.1%}".replace(".", ","))
+log.validar(found)
+log.fim(f"{len(counts)} tabelas, {numero(sum(counts.values()))} linhas")
 
+# COMMAND ----------
+
+# Célula só para a saída: o Databricks apaga os logs da célula que chama o exit
 # O resumo fica visível no resultado da tarefa (databricks jobs get-run-output)
 dbutils.notebook.exit(json.dumps(counts))

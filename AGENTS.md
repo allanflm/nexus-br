@@ -35,4 +35,5 @@ As skills ficam em `.claude/skills/`, copiadas das origens no commit registrado 
 - Respeite o limite da chave da Riot: todo acesso passa pelo cliente com controle de limite.
 - Dados do Leaguepedia são CC-BY-SA: mantenha o crédito no site.
 - Toda tabela da Silver e da Gold é criada por `criar_tabela` (`databricks/tabelas.py`), com comentário em todas as colunas e chave primária. Tem uma pessoa de ML consumindo esses dados por Delta Sharing: nada de coluna sem comentário, linha descartada sem marcação ou estatística do fim da partida misturada com features do começo.
+- Os notebooks escrevem log pela classe `Log` (`databricks/logs.py`), não com `print`. Notebook novo do pipeline entra também em `databricks/orquestrador.py`, que o Allan roda à mão numa pasta Git do Databricks, e termina com `dbutils.notebook.exit` devolvendo um JSON, numa célula só dele (o Databricks apaga os logs da célula que chama o exit).
 - Para testar uma mudança nos notebooks sem mexer em produção, rode com o parâmetro `catalogo=nexus_dev`.
