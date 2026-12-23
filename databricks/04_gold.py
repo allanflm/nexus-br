@@ -586,5 +586,8 @@ log.info(f"Taxa de vitória geral: {win_rate:.1%}".replace(".", ","))
 log.validar(found)
 log.fim(f"{len(counts)} tabelas, {numero(sum(counts.values()))} linhas")
 
+# COMMAND ----------
+
+# Célula só para a saída: o Databricks apaga os logs da célula que chama o exit
 # O resumo fica visível no resultado da tarefa (databricks jobs get-run-output)
 dbutils.notebook.exit(json.dumps(counts))

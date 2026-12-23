@@ -122,5 +122,8 @@ display(
     )
 )
 
+# COMMAND ----------
+
+# Célula só para a saída: o Databricks apaga os logs da célula que chama o exit
 # Arquivo inválido não para o job, mas fica visível no resultado da tarefa
 dbutils.notebook.exit(json.dumps({table: {"novas": new, "invalidos": invalid} for table, new, _, _, invalid in result}))

@@ -851,5 +851,8 @@ log.info(f"{avisos.com_afk} partidas com AFK, {avisos.sem_elo} sem elo conhecido
 log.validar(found)
 log.fim(f"{len(counts)} tabelas, {numero(sum(counts.values()))} linhas")
 
+# COMMAND ----------
+
+# Célula só para a saída: o Databricks apaga os logs da célula que chama o exit
 # O resumo fica visível no resultado da tarefa (databricks jobs get-run-output)
 dbutils.notebook.exit(json.dumps(counts | {"avisos": avisos.asDict()}))

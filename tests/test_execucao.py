@@ -100,3 +100,12 @@ def test_orquestrador_aponta_para_notebooks_que_existem():
     assert len(notebooks) == 6
     for notebook in notebooks:
         assert f'"{notebook}"' in codigo
+
+
+def test_exit_fica_numa_celula_sem_log():
+    """O Databricks apaga os prints da célula que chama o exit."""
+    pasta = Path(__file__).parent.parent / "databricks"
+    for notebook in [*pasta.glob("0*.py"), pasta / "orquestrador.py"]:
+        ultima = notebook.read_text(encoding="utf-8").split("# COMMAND ----------")[-1]
+        assert "dbutils.notebook.exit(" in ultima, notebook.name
+        assert "log." not in ultima and "print(" not in ultima, notebook.name

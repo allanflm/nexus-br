@@ -57,4 +57,8 @@ for version in new_versions:
 if not new_versions:
     log.info("Nada para baixar: todas já estavam na landing")
 log.fim(f"{len(new_versions)} versões novas")
+
+# COMMAND ----------
+
+# Célula só para a saída: o Databricks apaga os logs da célula que chama o exit
 dbutils.notebook.exit(json.dumps({"versoes": latest, "baixadas": new_versions}))

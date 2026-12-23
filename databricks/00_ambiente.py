@@ -42,4 +42,7 @@ for schema in SCHEMAS:
 log.ok("Volume landing.raw")
 log.fim("Ambiente pronto")
 
+# COMMAND ----------
+
+# Célula só para a saída: o Databricks apaga os logs da célula que chama o exit
 dbutils.notebook.exit(json.dumps({"schemas": SCHEMAS}))

@@ -143,6 +143,9 @@ log.fim(f"{numero(total)} partidas novas")
 # Nenhuma partida nova em 10 elos quer dizer que algo deu errado (chave, filtro ou datas)
 assert total > 0, "Nenhuma partida nova foi coletada"
 
+# COMMAND ----------
+
+# Célula só para a saída: o Databricks apaga os logs da célula que chama o exit
 # O resumo fica visível no resultado da tarefa (databricks jobs get-run-output)
 summary = {
     "partidas": collected_by_tier,
