@@ -1,5 +1,5 @@
-# Dados locais
-data/
+# Dados locais (só na raiz: a skill ui-ux-pro-max tem uma pasta data/ que precisa ser versionada)
+/data/
 
 # Protótipo local (só na máquina, fora do GitHub)
 prototype/
