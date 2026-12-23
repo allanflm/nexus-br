@@ -58,6 +58,13 @@ def sql_documentar(tabela: str, descricao: str, colunas: Mapping[str, str]) -> l
     ]
 
 
+def sql_colunas_novas(tabela: str, existentes: Iterable[str], esperadas: Mapping[str, str]) -> list[str]:
+    """Comando que cria as colunas de `esperadas` (nome -> tipo) que a tabela ainda não tem; vazio se não falta nada."""
+    existentes = set(existentes)
+    novas = ", ".join(f"`{coluna}` {tipo}" for coluna, tipo in esperadas.items() if coluna not in existentes)
+    return [f"ALTER TABLE {tabela} ADD COLUMNS ({novas})"] if novas else []
+
+
 def sql_chave_repetida(tabela: str, chave: Sequence[str]) -> str:
     """Consulta que conta as linhas com a chave nula ou repetida (o certo é 0)."""
     colunas = ", ".join(chave)
