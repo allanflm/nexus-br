@@ -27,7 +27,7 @@ import json
 
 from pyspark.sql import functions as F
 
-from tabelas import sql_documentar
+from tabelas import sql_colunas_novas, sql_documentar
 
 dbutils.widgets.text("catalogo", "nexus")  # outro catálogo só para testar sem mexer em produção
 CATALOG = dbutils.widgets.get("catalogo")
@@ -49,6 +49,9 @@ COLUMN_COMMENTS = {
     "_texto_invalido": "Texto original do arquivo quando ele não é um JSON válido; nulo nos demais.",
 }
 
+# Colunas que entraram depois da primeira carga: tabela criada antes delas precisa ganhá-las
+NEW_COLUMNS = {"_texto_invalido": "STRING"}
+
 spark.sql(f"CREATE VOLUME IF NOT EXISTS {CATALOG}.bronze.checkpoints")
 
 # COMMAND ----------
@@ -58,7 +61,12 @@ def ingest(table: str, folder: str) -> int:
     """Leva os arquivos novos da landing para a tabela Bronze e devolve quantos entraram."""
     checkpoint = f"{CHECKPOINTS}/{table}"
     target = f"{CATALOG}.bronze.{table}"
-    before = spark.table(target).count() if spark.catalog.tableExists(target) else 0
+    before = 0
+    if spark.catalog.tableExists(target):
+        before = spark.table(target).count()
+        # O mergeSchema só criaria a coluna quando chegasse arquivo novo, e sem ela a documentação falha
+        for command in sql_colunas_novas(target, spark.table(target).columns, NEW_COLUMNS):
+            spark.sql(command)
 
     query = (
         spark.readStream.format("cloudFiles")
@@ -76,7 +84,6 @@ def ingest(table: str, folder: str) -> int:
             F.when(F.col("payload").isNull(), F.col("value")).alias("_texto_invalido"),
         )
         .writeStream.option("checkpointLocation", checkpoint)
-        .option("mergeSchema", "true")  # a coluna _texto_invalido entrou depois da primeira carga
         .trigger(availableNow=True)
         .toTable(target)
     )

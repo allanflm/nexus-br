@@ -5,6 +5,7 @@ from tabelas import (
     criar_tabela,
     problemas,
     sql_chave_primaria,
+    sql_colunas_novas,
     sql_documentar,
     sql_texto,
 )
@@ -58,6 +59,12 @@ def test_documentar_comenta_todas_as_colunas_num_comando_so():
         "COMMENT ON TABLE c.s.t IS 'Tabela'",
         "ALTER TABLE c.s.t ALTER COLUMN `a` COMMENT 'coluna a', `b` COMMENT 'd\\'água'",
     ]
+
+
+def test_colunas_novas_cria_so_as_que_faltam():
+    esperadas = {"a": "STRING", "b": "INT", "c": "DATE"}
+    assert sql_colunas_novas("c.s.t", ["a"], esperadas) == ["ALTER TABLE c.s.t ADD COLUMNS (`b` INT, `c` DATE)"]
+    assert sql_colunas_novas("c.s.t", ["a", "b", "c"], esperadas) == []
 
 
 def test_chave_primaria_tem_nome_por_schema_e_rely():
