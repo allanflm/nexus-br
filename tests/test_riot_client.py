@@ -114,3 +114,16 @@ def test_match_ids_filtra_solo_duo():
     client, session, _ = make_client([FakeResponse(200, ["BR1_1"])])
     assert client.match_ids("abc", start_time=100) == ["BR1_1"]
     assert session.urls == ["https://americas.api.riotgames.com/lol/match/v5/matches/by-puuid/abc/ids"]
+
+
+@pytest.mark.parametrize(("status", "funciona"), [(200, True), (401, False), (403, False)])
+def test_chave_funciona(status, funciona):
+    client, session, _ = make_client([FakeResponse(status, {})])
+    assert client.chave_funciona() is funciona
+    assert session.urls[0].endswith("/lol/status/v4/platform-data")
+
+
+def test_chave_funciona_nao_confunde_riot_fora_do_ar_com_chave_vencida():
+    client, _, _ = make_client([FakeResponse(503)])
+    with pytest.raises(RuntimeError, match="503"):
+        client.chave_funciona()

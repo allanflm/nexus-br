@@ -33,6 +33,7 @@
 
 import json
 
+from logs import Log, numero
 from tabelas import criar_tabela, problemas, sql_elo_da_ordem, sql_ordem_elo, sql_pontos_elo
 
 dbutils.widgets.text("catalogo", "nexus")  # outro catálogo só para testar sem mexer em produção
@@ -40,11 +41,12 @@ CATALOG = dbutils.widgets.get("catalogo")
 SILVER = f"{CATALOG}.silver"
 MIN_DURACAO_S = 300  # partidas mais curtas são remakes ou rendições com AFK nos primeiros minutos
 counts: dict[str, int] = {}
+log = Log("🥈", "Silver: JSON da Riot → tabelas", CATALOG)
 
 
 def criar(nome: str, consulta: str, descricao: str, colunas: dict[str, str], chave: list[str]) -> None:
     counts[nome] = criar_tabela(spark, f"{SILVER}.{nome}", consulta, descricao, colunas, chave)
-    print(f"{nome:18} {counts[nome]:10}")
+    log.tabela(nome, counts[nome])
 
 
 # A Bronze é append-only: se um arquivo chegou mais de uma vez, vale o mais recente. Arquivo inválido fica de fora.
@@ -89,6 +91,8 @@ VERSAO = "Versão completa do Data Dragon de onde o dado veio, como 16.23.1."
 # MAGIC %md ## Ladder
 
 # COMMAND ----------
+
+log.secao("🏆", "Ladder")
 
 # Mestre, Grão-Mestre e Desafiante vêm como {"tier": ..., "entries": [...]}; os outros elos, como uma lista de entradas.
 # Um jogador pode aparecer em dois arquivos do mesmo dia (subiu de divisão no meio da coleta): vale o elo mais alto.
@@ -143,6 +147,8 @@ criar(
 # MAGIC %md ## Partidas, participantes, times e banimentos
 
 # COMMAND ----------
+
+log.secao("🎮", "Partidas, participantes, times e banimentos")
 
 # Campos de challenges podem faltar em partidas antigas ou curtas: viram nulo, não zero
 criar(
@@ -474,6 +480,8 @@ criar(
 
 # COMMAND ----------
 
+log.secao("⏳", "Timeline")
+
 # minuto e ordem_evento vêm da posição do frame e do evento no JSON: juntos com match_id, identificam o evento
 spark.sql("""
 CREATE OR REPLACE TEMP VIEW eventos AS
@@ -657,6 +665,8 @@ criar(
 
 # COMMAND ----------
 
+log.secao("🐉", "Data Dragon")
+
 CDN = "https://ddragon.leagueoflegends.com/cdn"
 DDRAGON = {"patch": PATCH, "versao": VERSAO}
 
@@ -832,13 +842,14 @@ avisos = spark.sql(f"""
       count_if(elo IS NULL) AS sem_elo
     FROM {SILVER}.partidas
 """).first()
-print(
-    f"\n{avisos.invalidas} partidas fora das estatísticas ({avisos.remakes} remakes), {avisos.com_afk} com AFK, "
-    f"{avisos.sem_elo} sem elo conhecido"
-)
+if counts["partidas"] == 0:
+    found.append("nenhuma partida")
 
-assert counts["partidas"] > 0, "A Silver ficou sem partidas"
-assert not found, "Problemas na Silver: " + "; ".join(found)
+log.secao("🔎", "Validação")
+log.info(f"{avisos.invalidas} partidas fora das estatísticas ({avisos.remakes} remakes)")
+log.info(f"{avisos.com_afk} partidas com AFK, {avisos.sem_elo} sem elo conhecido")
+log.validar(found)
+log.fim(f"{len(counts)} tabelas, {numero(sum(counts.values()))} linhas")
 
 # O resumo fica visível no resultado da tarefa (databricks jobs get-run-output)
 dbutils.notebook.exit(json.dumps(counts | {"avisos": avisos.asDict()}))

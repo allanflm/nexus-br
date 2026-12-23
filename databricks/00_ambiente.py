@@ -14,9 +14,14 @@
 
 # COMMAND ----------
 
+import json
+
+from logs import Log
+
 dbutils.widgets.text("catalogo", "nexus")  # outro catálogo só para testar sem mexer em produção
 CATALOG = dbutils.widgets.get("catalogo")
 SCHEMAS = ["landing", "bronze", "silver", "gold"]
+log = Log("🏗️", "Ambiente: catálogo, schemas e volume", CATALOG)
 
 spark.sql(f"CREATE CATALOG IF NOT EXISTS {CATALOG}")
 for schema in SCHEMAS:
@@ -30,4 +35,11 @@ existing = {row.databaseName for row in spark.sql(f"SHOW SCHEMAS IN {CATALOG}").
 missing = set(SCHEMAS) - existing
 assert not missing, f"Schemas que não foram criados: {sorted(missing)}"
 dbutils.fs.ls(f"/Volumes/{CATALOG}/landing/raw")
-print(f"Catálogo {CATALOG} pronto: schemas {', '.join(SCHEMAS)} e volume landing.raw")
+log.secao("🔎", "Conferência")
+log.ok(f"Catálogo {CATALOG}")
+for schema in SCHEMAS:
+    log.ok(f"Schema {schema}")
+log.ok("Volume landing.raw")
+log.fim("Ambiente pronto")
+
+dbutils.notebook.exit(json.dumps({"schemas": SCHEMAS}))

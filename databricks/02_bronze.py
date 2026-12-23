@@ -27,6 +27,7 @@ import json
 
 from pyspark.sql import functions as F
 
+from logs import Log, numero
 from tabelas import sql_colunas_novas, sql_documentar
 
 dbutils.widgets.text("catalogo", "nexus")  # outro catálogo só para testar sem mexer em produção
@@ -51,6 +52,7 @@ COLUMN_COMMENTS = {
 
 # Colunas que entraram depois da primeira carga: tabela criada antes delas precisa ganhá-las
 NEW_COLUMNS = {"_texto_invalido": "STRING"}
+log = Log("🥉", "Bronze: landing → Delta", CATALOG)
 
 spark.sql(f"CREATE VOLUME IF NOT EXISTS {CATALOG}.bronze.checkpoints")
 
@@ -95,6 +97,7 @@ def ingest(table: str, folder: str) -> int:
 # COMMAND ----------
 
 result = []
+log.secao("📥", "Carga dos arquivos novos")
 for table, (folder, comment) in SOURCES.items():
     new = ingest(table, folder)
     target = f"{CATALOG}.bronze.{table}"
@@ -107,7 +110,11 @@ for table, (folder, comment) in SOURCES.items():
     )
     total, invalid, files = stats.first()
     result.append((table, new, total, files, invalid))
-    print(f"{table:15} +{new:6}  (total {total}, {files} arquivos distintos, {invalid} inválidos)")
+    log.ok(f"{table:15} {'+' + numero(new):>8} novos   total {numero(total)} ({numero(files)} arquivos distintos)")
+    if invalid:
+        log.aviso(f"{table}: {numero(invalid)} arquivos com JSON inválido, guardados em _texto_invalido")
+
+log.fim(f"{numero(sum(row[1] for row in result))} arquivos novos na Bronze")
 
 display(
     spark.createDataFrame(

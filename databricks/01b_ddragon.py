@@ -19,6 +19,8 @@ from datetime import UTC, datetime
 
 import requests
 
+from logs import Log
+
 dbutils.widgets.text("catalogo", "nexus")  # outro catálogo só para testar sem mexer em produção
 CATALOG = dbutils.widgets.get("catalogo")
 ROOT = f"/Volumes/{CATALOG}/landing/raw/ddragon"
@@ -26,6 +28,7 @@ TODAY = datetime.now(UTC).date().isoformat()
 CDN = "https://ddragon.leagueoflegends.com"
 FILES = ["champion", "item", "runesReforged", "summoner"]
 VERSIONS_TO_KEEP = 3
+log = Log("🐉", "Coleta: Data Dragon → landing", CATALOG)
 
 # COMMAND ----------
 
@@ -40,6 +43,7 @@ downloaded = {os.path.basename(path).split("_")[0] for path in glob.glob(f"{ROOT
 latest = get_json(f"{CDN}/api/versions.json")[:VERSIONS_TO_KEEP]
 new_versions = [version for version in latest if version not in downloaded]
 
+log.secao("📥", f"Versões mais recentes: {', '.join(latest)}")
 directory = f"{ROOT}/ingest_date={TODAY}"
 os.makedirs(directory, exist_ok=True)
 for version in new_versions:
@@ -48,7 +52,9 @@ for version in new_versions:
         # O nome do arquivo leva a versão: 16.24.1_item.json.gz
         with open(f"{directory}/{version}_{name}.json.gz", "wb") as file:
             file.write(gzip.compress(json.dumps(payload).encode("utf-8")))
+    log.ok(f"{version}: {len(FILES)} arquivos baixados")
 
-print(f"Versões mais recentes: {', '.join(latest)}")
-print(f"Baixadas agora: {', '.join(new_versions) or 'nenhuma (já estavam na landing)'}")
+if not new_versions:
+    log.info("Nada para baixar: todas já estavam na landing")
+log.fim(f"{len(new_versions)} versões novas")
 dbutils.notebook.exit(json.dumps({"versoes": latest, "baixadas": new_versions}))

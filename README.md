@@ -47,6 +47,15 @@ O pipeline sobe do zero em qualquer workspace, inclusive no [Free Edition](https
    databricks bundle run pipeline
    ```
 
+### Rodar tudo por um notebook, sem bundle
+
+1. No Databricks, crie uma pasta Git com este repositório (ou faça *Pull*, se ela já existe).
+2. Abra `databricks/orquestrador` e clique em **Run all**. Ele roda os seis notebooks na ordem e mostra um quadro com o resultado de cada um.
+
+Funciona sem a chave da Riot: o orquestrador testa a chave antes e, se ela venceu ou não existe, pula só a coleta e segue com as partidas que já estão na landing. Numa instalação nova, sem nenhuma partida coletada, a chave é necessária na primeira vez.
+
+### Fork, branch e catálogo de teste
+
 Num fork ou numa branch, publique com `--var git_url=<url do fork>` e `--var git_branch=<branch>` para o job ler o seu código. Para testar sem mexer nas tabelas de produção, rode com `--params catalogo=nexus_dev`: ambiente, Data Dragon, Bronze, Silver e Gold usam o catálogo indicado (a coleta da Riot sempre grava na landing de `nexus`).
 
 ## Acesso aos dados por Delta Sharing
